@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <title>DPL Registration</title>
+  <style>
+    body { font-family: "Tunga", sans-serif; margin: 20px; }
+    label { display:block; margin:10px 0 5px; }
+    input { padding: 8px; width: 300px; }
+    button { margin-top: 15px; padding: 10px 20px; cursor:pointer; }
+    #output {
+      display:none;
+      border:2px solid black;
+      padding:20px;
+      margin-top:20px;
+      width:700px;
+    }
+    .header { text-align:center; }
+    .header img { width:80px; }
+    
+  /* ...existing code... */
+ .photo-box {
+  width:120px;
+  height:150px;
+  border:2px solid black;
+  float:right;
+  text-align:center;
+  position:relative;
+  background:#fafafa;
+  margin-bottom:10px;
+  overflow:hidden;   /* ensures no overflow */
+}
+
+.photo-box span {
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%, -50%);
+  color:gray;
+  font-size:14px;
+}
+
+#outPhoto {
+  width:100%;
+  height:100%;
+  object-fit:cover;   /* keeps proportion and fills box */
+  display:none;
+}
+
+    .checkbox { display:inline-block; margin-left:10px; }
+    .footer { text-align:center; margin-top:40px; }
+  .signature1 {
+  margin-top: 180px;   /* increase space before player signature */
+  text-align: left;
+  padding-left: 30px;
+}
+    .signature2 { margin-top:50px; text-align:right; }
+  </style>
+</head>
+<body>
+  <h2>DPL Season 3 Registration</h2>
+
+  <!-- Registration Form -->
+  <form id="regForm">
+  <label>ಹೆಸರು: <input type="text" id="name" required></label>
+  <label>ತಂದೆಯ ಹೆಸರು: <input type="text" id="father" required></label>
+  <label>
+    ಮೊಬೈಲ್ ನಂಬರ್:
+    <input
+      type="text"
+      id="mobile"
+      required
+      maxlength="10"
+      pattern="\d{10}"
+      title="10 digit mobile number"
+    >
+  </label>
+  <label>ಬ್ಯಾಟ್ಸ್‌ಮನ್/ಬೌಲರ್: <input type="text" id="role" required></label>
+  <label>ಫೋಟೋ: <input type="file" id="photo" accept="image/*" required></label>
+  <button type="submit">Submit</button>
+</form>
+<!-- ...existing code... -->
+
+ 
+
+ <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  // Start Razorpay Payment
+  function startPayment() {
+    var options = {
+      "key": "azorpay.me/@siddesh8921",   // 🔑 replace with your Razorpay Key ID
+      "amount": 10000,               // 100 INR = 10000 paise
+      "currency": "INR",
+      "name": "DPL Season 3",
+      "description": "Registration Fee",
+      "handler": function (response) {
+          alert("Payment Successful! ID: " + response.razorpay_payment_id);
+          showReceipt();  // Show receipt only after success
+      },
+      "prefill": {
+          "name": document.getElementById('name').value,
+          "contact": document.getElementById('mobile').value
+      },
+      "theme": {
+          "color": "#3399cc"
+      }
+    };
+    var rzp = new Razorpay(options);
+    rzp.open();
+  }
+
+  // Form Submission
+  document.getElementById('regForm').onsubmit = function(e) {
+    e.preventDefault();
+    if (this.checkValidity()) {
+      startPayment();  // Trigger Razorpay
+    } else {
+      this.reportValidity();
+    }
+  }
+
+  // Show Receipt (after payment success)
+  function showReceipt() {
+    document.getElementById('outName').textContent = document.getElementById('name').value;
+    document.getElementById('outFather').textContent = document.getElementById('father').value;
+    document.getElementById('outMobile').textContent = document.getElementById('mobile').value;
+    document.getElementById('outRole').textContent = document.getElementById('role').value;
+
+    var photoInput = document.getElementById('photo');
+    var outPhoto = document.getElementById('outPhoto');
+    if (photoInput.files && photoInput.files[0]) {
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        outPhoto.src = e.target.result;
+        outPhoto.style.display = 'block';
+        document.getElementById('photoLabel').style.display = 'none';
+      }
+      reader.readAsDataURL(photoInput.files[0]);
+    }
+
+    document.getElementById('output').style.display = 'block';
+  }
+
+  // PDF Download
+  function downloadPDF() {
+    const element = document.getElementById('output');
+    const opt = {
+      margin: 0.5,
+      filename: 'DPL_Registration.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+    };
+    html2pdf().set(opt).from(element).save();
+  }
+</script>
+
+
+
+  <!-- Output Receipt -->
+  <div id="output">
+    <div class="header">
+      <img src="logo.png" alt="DPL Logo">
+      <h2>ದೊಡ್ಡಚೆಲ್ಲೂರು ಪ್ರೀಮಿಯರ್ ಲೀಗ್</h2>
+      <h3>ಎಸ್.ಬಿ.ಎಸ್ ಕಪ್ ಸೀಸನ್ 03 - 2025</h3>
+      <hr>
+    </div>
+
+   <div class="photo-box">
+  <span id="photoLabel">ಫೋಟೋ</span>
+  <img id="outPhoto" src="" alt="Player Photo">
+</div>
+
+    <p>ಹೆಸರು : <span id="outName"></span></p>
+    <p>ತಂದೆಯ ಹೆಸರು : <span id="outFather"></span></p>
+    <p>ಮೊಬೈಲ್ ನಂಬರ್ : <span id="outMobile"></span></p>
+    <p>ಬ್ಯಾಟ್ಸ್‌ಮನ್/ಬೌಲರ್ : <span id="outRole"></span></p>
+    <p>
+      ಅಜೀ ಶೂಲ್ಕ : 100/- ರೂ ಪಾವತಿಸಿದ್ದಾರೆ 
+      <span class="checkbox">☑</span>
+    </p>
+    <div class="signature1">
+      ______________________________<br>
+      ಆಟಗಾರನ ಸಹಿ    </div>
+    <div class="signature2">
+      ______________________________<br>
+      ಆಯೋಜಕರ ಸಹಿ
+    </div>
+
+    <div style="clear:both;"></div>
+    <p><b>(ಅರ್ಜಿ ಸಲ್ಲಿಸಲು  ಕೊನೆಯ ದಿನಾಂಕ: 21/09/2025, 11:30am)</b></p>
+    <p>ಸೂಚನೆ:  ಪಂದ್ಯಾವಳಿಯಲ್ಲಿ ಪಾಲ್ಗೊಳ್ಳುವ ಪ್ರತಿಯೊಬ್ಬ ಆತಗಾರರೂ ಕಡ್ಡಾಯವಾಗಿ ಅರ್ಜಿ ಸಲ್ಲಿಸಬೇಕು.ಅರ್ಜಿ ಶುಲ್ಕ ಮರುಪಾವತಿ ಇರವುದಿಲ್ಲ. ಕೊನೆಯ ದಿನಾಂಕದ ನಂತರ ಯಾವುದೇ ಅರ್ಜಿಯನ್ನು ಸ್ವೀಕರಿಸುವಿದಿಲ್ಲ.</p>
+ 
+
+    <!-- Download PDF button -->
+    <button onclick="downloadPDF()">Download PDF</button>
+  </div>
+
+  <!-- Razorpay Script -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <!-- html2pdf for PDF download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
+ 
+  </script>
+</body>
+</html>
